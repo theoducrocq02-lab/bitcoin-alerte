@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alerte Bitcoin</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0f;--card:#111118;--border:#1e1e2e;--gold:#f7931a;--gold2:#ffb347;--green:#00d97e;--red:#ff4757;--text:#e8e8f0;--muted:#6b6b80;--glow:rgba(247,147,26,0.15)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;padding:24px 16px 40px;max-width:560px;margin:0 auto;background-image:radial-gradient(ellipse at 20% 10%,rgba(247,147,26,0.06) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(74,158,255,0.04) 0%,transparent 50%)}
+  h1{font-size:clamp(1.4rem,4vw,1.9rem);font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:10px;margin-bottom:2px}
+  .subtitle{color:var(--muted);font-size:0.78rem;font-family:'Space Mono',monospace;margin-bottom:24px}
+  .price-hero{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden}
+  .price-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:radial-gradient(circle,var(--glow) 0%,transparent 70%);pointer-events:none}
+  .price-label{font-size:0.72rem;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:0.1em}
+  .price-value{font-size:clamp(2rem,9vw,3rem);font-weight:800;color:var(--gold);line-height:1.1;margin:4px 0;font-family:'Space Mono',monospace;text-shadow:0 0 50px rgba(247,147,26,0.25)}
+  .price-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .price-change{font-size:0.88rem;font-family:'Space Mono',monospace;font-weight:700;padding:3px 10px;border-radius:99px}
+  .up{color:var(--green);background:rgba(0,217,126,0.12)}
+  .down{color:var(--red);background:rgba(255,71,87,0.12)}
+  .last-update{font-size:0.68rem;color:var(--muted);margin-top:10px;font-family:'Space Mono',monospace}
+  .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:5px;animation:pulse 1.5s infinite;vertical-align:middle}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.7)}}
+  .signal-card{border-radius:18px;padding:24px;margin-bottom:16px;border:2px solid}
+  .signal-card.BUY{background:rgba(0,217,126,0.07);border-color:rgba(0,217,126,0.5)}
+  .signal-card.SELL{background:rgba(255,71,87,0.07);border-color:rgba(255,71,87,0.5)}
+  .signal-card.WAIT{background:rgba(247,147,26,0.07);border-color:rgba(247,147,26,0.5)}
+  .signal-top{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .signal-icon{font-size:2.4rem}
+  .signal-title{font-size:1.6rem;font-weight:800;letter-spacing:-0.02em}
+  .signal-title.BUY{color:var(--green)}
+  .signal-title.SELL{color:var(--red)}
+  .signal-title.WAIT{color:var(--gold)}
+  .signal-sub{font-size:0.75rem;color:var(--muted);font-family:'Space Mono',monospace;margin-top:2px}
+  .signal-desc{color:#b0b0c0;font-size:0.87rem;line-height:1.6}
+  .confidence-bar{margin-top:16px}
+  .confidence-label{display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:5px}
+  .bar-bg{height:7px;background:var(--border);border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;transition:width 1s ease}
+  .bar-fill.BUY{background:linear-gradient(90deg,var(--green),#7fffcc)}
+  .bar-fill.SELL{background:linear-gradient(90deg,var(--red),#ff9a7a)}
+  .bar-fill.WAIT{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+  .section-title{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:10px;margin-top:4px}
+  .indicators{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .ind-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .ind-name{font-size:0.72rem;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:5px}
+  .ind-value{font-size:1.05rem;font-weight:700;font-family:'Space Mono',monospace}
+  .ind-badge{display:inline-block;font-size:0.65rem;font-family:'Space Mono',monospace;padding:2px 8px;border-radius:99px;margin-top:5px;font-weight:700}
+  .badge-green{background:rgba(0,217,126,0.15);color:var(--green)}
+  .badge-red{background:rgba(255,71,87,0.15);color:var(--red)}
+  .badge-yellow{background:rgba(247,147,26,0.15);color:var(--gold)}
+  .tips{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:16px}
+  .tip-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);font-size:0.85rem;color:#b0b0c0;line-height:1.55}
+  .tip-item:last-child{border-bottom:none;padding-bottom:0}
+  .tip-emoji{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+  .refresh-btn{width:100%;padding:14px;background:var(--gold);color:#000;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;letter-spacing:0.02em;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:18px}
+  .refresh-btn:hover:not(:disabled){background:var(--gold2);transform:translateY(-1px)}
+  .refresh-btn:disabled{opacity:0.6;cursor:not-allowed}
+  .spinning{animation:spin 0.8s linear infinite}
+  @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .error-msg{background:rgba(255,71,87,0.1);border:1px solid rgba(255,71,87,0.3);border-radius:10px;padding:14px;font-size:0.82rem;color:#ff8c99;margin-bottom:14px;font-family:'Space Mono',monospace;display:none}
+  .disclaimer{font-size:0.68rem;color:var(--muted);font-family:'Space Mono',monospace;text-align:center;line-height:1.6;padding:0 8px}
+</style>
+</head>
+<body>
+<h1>₿ Alerte Bitcoin</h1>
+<p class="subtitle">indicateurs simplifiés pour débutants · données en direct</p>
+<div class="price-hero">
+  <div class="price-label">Prix actuel du Bitcoin</div>
+  <div class="price-value" id="price">Chargement…</div>
+  <div class="price-row">
+    <span class="price-change" id="change24">—</span>
+    <span style="font-size:0.75rem;color:var(--muted);font-family:'Space Mono',monospace">sur 24h</span>
+  </div>
+  <div class="last-update"><span class="dot"></span><span id="update-time">—</span></div>
+</div>
+<div class="signal-card WAIT" id="signal-card">
+  <div class="signal-top">
+    <span class="signal-icon" id="signal-icon">⏳</span>
+    <div>
+      <div class="signal-title WAIT" id="signal-title">Analyse…</div>
+      <div class="signal-sub" id="signal-sub">—</div>
+    </div>
+  </div>
+  <div class="signal-desc" id="signal-desc">Récupération des données en cours…</div>
+  <div class="confidence-bar">
+    <div class="confidence-label"><span>Confiance du signal</span><span id="conf-pct">—</span></div>
+    <div class="bar-bg"><div class="bar-fill WAIT" id="conf-bar" style="width:0%"></div></div>
+  </div>
+</div>
+<div class="error-msg" id="error-msg"></div>
+<div class="section-title">📊 Indicateurs techniques</div>
+<div class="indicators">
+  <div class="ind-card">
+    <div class="ind-name">RSI (14 jours)</div>
+    <div class="ind-value" id="rsi-val">—</div>
+    <div class="ind-badge badge-yellow" id="rsi-badge">Chargement…</div>
+  </div>
+  <div class="ind-card">
+    <div class="ind-name">Tendance 7 jours</div>
+    <div class="ind-value" id="trend-val">—</div>
+    <div class="ind-badge badge-yellow" id="trend-badge">Chargement…</div>
+  </div>
+  <div class="ind-card">
+    <div class="ind-name">Variation 30 jours</div>
+    <div class="ind-value" id="var30-val">—</div>
+    <div class="ind-badge badge-yellow" id="var30-badge">Chargement…</div>
+  </div>
+  <div class="ind-card">
+    <div class="ind-name">Volatilité journalière</div>
+    <div class="ind-value" id="vol-val">—</div>
+    <div class="ind-badge badge-yellow" id="vol-badge">Chargement…</div>
+  </div>
+</div>
+<div class="section-title">💡 Comment lire ces signaux</div>
+<div class="tips">
+  <div class="tip-item"><span class="tip-emoji">🟢</span><span><strong style="color:var(--green)">ACHETER</strong> quand le RSI est sous 30 (prix considéré comme bas) et que la tendance remonte.</span></div>
+  <div class="tip-item"><span class="tip-emoji">🔴</span><span><strong style="color:var(--red)">VENDRE / PRUDENCE</strong> quand le RSI dépasse 70 (prix considéré comme trop haut).</span></div>
+  <div class="tip-item"><span class="tip-emoji">🟡</span><span><strong style="color:var(--gold)">ATTENDRE</strong> quand les signaux sont mixtes — observer est souvent la meilleure décision.</span></div>
+  <div class="tip-item"><span class="tip-emoji">⚠️</span><span>N'investis <strong>jamais plus que ce que tu peux te permettre de perdre</strong>.</span></div>
+</div>
+<button class="refresh-btn" id="refresh-btn" onclick="loadData()">
+  <span id="spin-icon">🔄</span> Actualiser les données
+</button>
+<p class="disclaimer">⚠️ Outil éducatif uniquement — pas un conseil financier.</p>
+<script>
+const fmt=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+const fmtPct=n=>(n>=0?'+':'')+n.toFixed(2)+'%';
+function setSignal(type,icon,title,sub,desc,conf){
+  document.getElementById('signal-card').className='signal-card '+type;
+  document.getElementById('signal-icon').textContent=icon;
+  const t=document.getElementById('signal-title');
+  t.textContent=title;t.className='signal-title '+type;
+  document.getElementById('signal-sub').textContent=sub;
+  document.getElementById('signal-desc').textContent=desc;
+  document.getElementById('conf-pct').textContent=conf+'%';
+  const bar=document.getElementById('conf-bar');
+  bar.className='bar-fill '+type;bar.style.width=conf+'%';
+}
+function setBadge(id,text,cls){const el=document.getElementById(id);el.textContent=text;el.className='ind-badge '+cls;}
+function computeRSI(prices,period=14){
+  if(prices.length<period+1)return 50;
+  let gains=0,losses=0;
+  for(let i=prices.length-period;i<prices.length;i++){const d=prices[i]-prices[i-1];if(d>0)gains+=d;else losses-=d;}
+  if(losses===0)return 100;
+  return 100-(100/(1+(gains/period)/(losses/period)));
+}
+async function loadData(){
+  const btn=document.getElementById('refresh-btn');
+  const spin=document.getElementById('spin-icon');
+  btn.disabled=true;spin.classList.add('spinning');
+  document.getElementById('error-msg').style.display='none';
+  try{
+    const r1=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true');
+    const d1=await r1.json();
+    const price=d1.bitcoin.usd;const change24=d1.bitcoin.usd_24h_change;
+    document.getElementById('price').textContent=fmt(price);
+    const chEl=document.getElementById('change24');
+    chEl.textContent=fmtPct(change24);chEl.className='price-change '+(change24>=0?'up':'down');
+    const r2=await fetch('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=30&interval=daily');
+    const d2=await r2.json();const closings=d2.prices.map(p=>p[1]);
+    const rsi=computeRSI(closings);
+    const trend7d=((price-(closings[closings.length-8]||closings[0]))/(closings[closings.length-8]||closings[0]))*100;
+    const var30=((price-closings[0])/closings[0])*100;
+    const returns=[];
+    for(let i=Math.max(1,closings.length-14);i<closings.length;i++)returns.push((closings[i]-closings[i-1])/closings[i-1]*100);
+    const mean=returns.reduce((a,b)=>a+b,0)/returns.length;
+    const vol=Math.sqrt(returns.reduce((a,b)=>a+(b-mean)**2,0)/returns.length);
+    document.getElementById('rsi-val').textContent=rsi.toFixed(1);
+    if(rsi<30)setBadge('rsi-badge','🟢 Survendu → signal achat','badge-green');
+    else if(rsi>70)setBadge('rsi-badge','🔴 Suracheté → signal vente','badge-red');
+    else setBadge('rsi-badge','🟡 Zone neutre (30-70)','badge-yellow');
+    document.getElementById('trend-val').textContent=fmtPct(trend7d);
+    if(trend7d>5)setBadge('trend-badge','📈 Hausse forte','badge-green');
+    else if(trend7d<-5)setBadge('trend-badge','📉 Baisse forte','badge-red');
+    else setBadge('trend-badge','➡️ Tendance stable','badge-yellow');
+    document.getElementById('var30-val').textContent=fmtPct(var30);
+    if(var30>20)setBadge('var30-badge','🚀 Très haut vs 1 mois','badge-red');
+    else if(var30<-20)setBadge('var30-badge','💥 Très bas vs 1 mois','badge-green');
+    else setBadge('var30-badge','📊 Variation normale','badge-yellow');
+    document.getElementById('vol-val').textContent=vol.toFixed(2)+'%/j';
+    if(vol>4)setBadge('vol-badge','⚡ Très volatile','badge-red');
+    else if(vol>2)setBadge('vol-badge','〰️ Modérée','badge-yellow');
+    else setBadge('vol-badge','😌 Calme','badge-green');
+    let score=0;
+    if(rsi<35)score+=2;else if(rsi<45)score+=1;else if(rsi>65)score-=2;else if(rsi>55)score-=1;
+    if(trend7d>5)score+=1;else if(trend7d<-5)score-=1;
+    if(var30<-20)score+=1;else if(var30>20)score-=1;
+    if(score>=3)setSignal('BUY','🟢','ACHETER','Signal positif détecté',`Le RSI est à ${rsi.toFixed(0)} : le Bitcoin paraît sous-évalué. Tendance 7j : ${fmtPct(trend7d)}, variation 30j : ${fmtPct(var30)}. Potentiellement un bon moment pour acheter — reste prudent(e).`,Math.min(92,65+score*6));
+    else if(score<=-3)setSignal('SELL','🔴','VENDRE / PRUDENCE','Signal négatif détecté',`Le RSI est à ${rsi.toFixed(0)} : le Bitcoin paraît suracheté. Hausse de ${fmtPct(var30)} sur 30 jours. Si tu es en positif, c'est peut-être le moment de sécuriser tes gains.`,Math.min(92,65+Math.abs(score)*6));
+    else setSignal('WAIT','🟡','ATTENDRE','Signaux mixtes ou neutres',`Le RSI est à ${rsi.toFixed(0)} (zone neutre). Tendance 7j : ${fmtPct(trend7d)}. Pas de signal clair — observer et attendre est la meilleure décision.`,50+Math.abs(score)*8);
+    document.getElementById('update-time').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR');
+  }catch(e){
+    const err=document.getElementById('error-msg');
+    err.style.display='block';
+    err.textContent='⚠️ Impossible de charger les données. Vérifie ta connexion et réessaie.';
+    setSignal('WAIT','❓','Données indisponibles','Erreur de connexion','Impossible de récupérer le prix. Clique sur Actualiser pour réessayer.',0);
+  }
+  btn.disabled=false;spin.classList.remove('spinning');
+}
+loadData();
+</script>
+</body>
+</html>
